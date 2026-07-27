@@ -1,12 +1,12 @@
 export const POEM = {
   title: 'O Nosso Abrigo',
   stanzas: [
-    ['Quando a nuvem se avoluma,', 'E o céu perde a sua cor,', 'Não temo abalo ou bruma,', 'Se estou contigo, meu amor.'],
-    ['Qual sabiá na palmeira,', 'Que canta alheio ao terror,', 'Nossa paixão verdadeira', 'É nosso abrigo e calor.'],
-    ['Deixa a chuva derramar,', 'Deixa o vento sacudir,', 'Pois no fundo do teu olhar,', 'Eu sempre volto a sorrir.'],
-    ['Se a tempestade lá fora', 'Traz o medo e a incerteza,', 'O nosso abraço, nesta hora,', 'É a mais forte fortaleza.'],
-    ['Toda crise é passageira,', 'Toda dor há de passar,', 'És minha alma companheira,', 'Meu céu, meu porto, meu mar.'],
-    ['E quando o sol despontar,', 'Trazendo a luz da manhã,', 'Ali estarei a te amar,', 'Tua alma doce e irmã.'],
+    ['Meu amor,'],
+    ['Eu sei que às vezes o céu escurece e as crises parecem tempestades que vão durar para sempre. Mas eu quero te lembrar de algo muito importante: toda tempestade passa, a chuva sempre acaba. E, não importa a força dos ventos ou o tempo que o tempo ruim dure, eu quero que você saiba que eu estou aqui por você. Sempre estarei.'],
+    ['Eu estou aqui porque amo absolutamente cada detalhe seu. Sou apaixonado por você fisicamente, porque você é a mulher mais linda que meus olhos já viram. Sou apaixonado por você intelectualmente, porque admiro a sua mente brilhante, a forma como você pensa e a sua capacidade de entender o mundo. E sou apaixonado por você espiritualmente, pela sua essência, pela sua alma bonita e pela luz inexplicável que você traz para a minha vida.'],
+    ['Você é uma mulher incrível, forte e rara. E o que mais me fascina é perceber que, a cada dia que passa, você se torna ainda mais a mulher da minha vida. O que eu sinto não para de crescer.'],
+    ['Eu sou completamente, perdidamente apaixonado por você. Juntos, nós somos capazes de enfrentar qualquer tempo ruim. Segura a minha mão, respira fundo, e lembra que o nosso amor é o nosso porto seguro.'],
+    ['TE AMO DE TODO O MEU SER, HOJE E SEMPRE.'],
   ],
 }
 
