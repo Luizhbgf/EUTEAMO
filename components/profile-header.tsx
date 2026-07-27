@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import { Camera } from 'lucide-react'
 import { PROFILE } from '@/lib/moments'
+import { FollowButton } from '@/components/follow-button'
 
 function Stat({ value, label }: { value: string | number; label: string }) {
   return (
@@ -45,7 +46,9 @@ export function ProfileHeader() {
         </p>
       </div>
 
-      <div className="mt-4 flex items-center justify-center gap-2 rounded-2xl bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground">
+      <FollowButton />
+
+      <div className="mt-3 flex items-center justify-center gap-2 rounded-2xl bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground">
         <Camera className="size-4" aria-hidden="true" />
         Nosso feed favorito do mundo inteiro
       </div>

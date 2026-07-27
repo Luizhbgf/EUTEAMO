@@ -48,7 +48,7 @@ export function TimeCounter() {
     <section className="mx-4 rounded-3xl border border-border bg-card p-5 shadow-sm">
       <div className="mb-4 flex items-center justify-center gap-2">
         <Heart className="size-4 fill-primary text-primary" aria-hidden="true" />
-        <h2 className="font-serif text-xl text-foreground">Conhecemos há</h2>
+        <h2 className="font-serif text-xl text-foreground">Juntos há</h2>
         <Heart className="size-4 fill-primary text-primary" aria-hidden="true" />
       </div>
       <div className="flex items-start justify-center gap-3 sm:gap-5">

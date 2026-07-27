@@ -15,7 +15,7 @@ export type Moment = {
 }
 
 // Troque a data abaixo pela data em que voces comecaram a namorar (ano, mes 0-11, dia)
-export const RELATIONSHIP_START = new Date(2024, 2, 10)
+export const RELATIONSHIP_START = new Date(2023, 4, 20)
 
 export const PROFILE = {
   username: 'nossos.momentos',
@@ -43,7 +43,7 @@ export const MOMENTS: Moment[] = [
     caption:
       'Uma flor pra voce, porque nenhuma jardim seria bonito o suficiente pra te comparar. Te amo.',
     location: 'Pensando em voce',
-    date: 'TE AMO',
+    date: 'Recentemente',
     likes: 168,
     liked: false,
     comments: [{ author: 'voce', text: 'a mais linda de todas sou eu? \u2665' }],
@@ -57,7 +57,7 @@ export const MOMENTS: Moment[] = [
     date: 'Um dia perfeito',
     likes: 142,
     liked: false,
-    comments: [],
+    comments: [{ author: 'voce', text: 'meu amor \u2665' }],
   },
   {
     id: 3,
@@ -75,11 +75,11 @@ export const MOMENTS: Moment[] = [
     image: '/photos/espelho-peace.jpeg',
     caption:
       'Deixou a marca do batom na minha bochecha e a marca de voce no meu coracao. Nao apago nenhuma das duas.',
-    location: 'Sua Marca',
+    location: 'Bagunca boa',
     date: 'Nossa vibe',
     likes: 129,
     liked: false,
-    comments: [],
+    comments: [{ author: 'voce', text: 'kkk voce e bobo, te amo' }],
   },
   {
     id: 5,
@@ -101,15 +101,15 @@ export const MOMENTS: Moment[] = [
     date: 'Noite boa',
     likes: 118,
     liked: false,
-    comments: [],
+    comments: [{ author: 'voce', text: 'te amo demais' }],
   },
   {
     id: 7,
     image: '/photos/noite-jogos.jpeg',
     caption:
-      'Noite de jogos, risada com os amigos, familia e voce do meu lado. Assim a vida fica completa.',
+      'Noite de jogos, risada com os amigos e voce do meu lado. Assim a vida fica completa.',
     location: 'Noite de jogos',
-    date: 'CONHECENDO SUA CASA',
+    date: 'Encontro em grupo',
     likes: 94,
     liked: false,
     comments: [],
@@ -129,7 +129,7 @@ export const MOMENTS: Moment[] = [
     id: 9,
     image: '/photos/museu-rock.jpeg',
     caption:
-      'Voce e a minha metade. No rock, na vida e em todos os lugares que a gente decide explorar juntos.',
+      'Voce e a minha guerreira. No rock, na vida e em todos os lugares que a gente decide explorar juntos.',
     location: 'CCBB',
     date: 'Nosso rolê no museu',
     likes: 126,
