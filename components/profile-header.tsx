@@ -5,52 +5,52 @@ import { FollowButton } from '@/components/follow-button'
 
 function Stat({ value, label }: { value: string | number; label: string }) {
   return (
-    <div className="flex flex-col items-center">
-      <span className="font-semibold text-foreground">{value}</span>
-      <span className="text-xs text-muted-foreground">{label}</span>
+    <div className="flex flex-col gap-1">
+      <span className="font-serif text-2xl leading-none text-foreground">{value}</span>
+      <span className="font-sans text-[0.62rem] uppercase tracking-[0.16em] text-muted-foreground">{label}</span>
     </div>
   )
 }
 
 export function ProfileHeader() {
   return (
-    <header className="px-4 pt-6">
-      <div className="flex items-center gap-5">
-        <div className="relative shrink-0">
-          <div className="rounded-full bg-gradient-to-tr from-primary via-chart-2 to-accent p-[3px]">
-            <div className="overflow-hidden rounded-full bg-card p-[2px]">
-              <Image
-                src={PROFILE.avatar || "/placeholder.svg"}
-                alt="Foto de perfil"
-                width={96}
-                height={96}
-                className="size-20 rounded-full object-cover sm:size-24"
-                priority
-              />
-            </div>
-          </div>
+    <header className="grid gap-8 py-10 sm:grid-cols-[1fr_1.15fr] sm:items-center sm:gap-12 sm:py-16" data-reveal>
+      <div className="relative mx-auto w-full max-w-xs sm:mx-0 sm:max-w-none">
+        <div className="photo-frame relative aspect-[4/3] overflow-hidden bg-secondary">
+          <Image
+            src={PROFILE.avatar}
+            alt="Foto de perfil"
+            fill
+            sizes="(max-width: 640px) 90vw, 340px"
+            className="object-cover"
+            priority
+          />
         </div>
+        <span className="absolute -bottom-3 right-0 bg-background px-3 py-1 font-sans text-[0.62rem] uppercase tracking-[0.18em] text-muted-foreground">
+          Nosso retrato favorito
+        </span>
+      </div>
 
-        <div className="flex flex-1 justify-around">
+      <div className="flex flex-col items-start">
+        <p className="font-sans text-[0.65rem] uppercase tracking-[0.24em] text-primary">@{PROFILE.username}</p>
+        <h1 className="mt-3 font-serif text-5xl leading-[0.92] tracking-tight text-foreground sm:text-6xl">
+          {PROFILE.displayName}
+        </h1>
+        <p className="mt-5 max-w-sm whitespace-pre-line text-[0.9rem] leading-7 text-muted-foreground text-pretty">
+          {PROFILE.bio}
+        </p>
+
+        <div className="mt-7 flex w-full gap-8 border-y border-border/80 py-4">
           <Stat value={PROFILE.posts} label="momentos" />
           <Stat value={PROFILE.followers} label="amor" />
           <Stat value={PROFILE.following} label="nós dois" />
         </div>
-      </div>
 
-      <div className="mt-4">
-        <h1 className="font-serif text-2xl text-foreground">{PROFILE.displayName}</h1>
-        <p className="text-sm text-muted-foreground">@{PROFILE.username}</p>
-        <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-foreground text-pretty">
-          {PROFILE.bio}
+        <FollowButton />
+        <p className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
+          <Camera className="size-3.5 text-primary" aria-hidden="true" />
+          Um lugar para guardar o que importa.
         </p>
-      </div>
-
-      <FollowButton />
-
-      <div className="mt-3 flex items-center justify-center gap-2 rounded-2xl bg-secondary px-4 py-2 text-sm font-medium text-secondary-foreground">
-        <Camera className="size-4" aria-hidden="true" />
-        Nosso feed favorito do mundo inteiro
       </div>
     </header>
   )

@@ -24,11 +24,11 @@ function getElapsed(): Elapsed {
 
 function Unit({ value, label }: { value: number; label: string }) {
   return (
-    <div className="flex min-w-14 flex-col items-center">
-      <span className="font-serif text-3xl leading-none text-primary tabular-nums">
+    <div className="flex min-w-12 flex-col items-center sm:min-w-16">
+      <span className="font-serif text-3xl leading-none tabular-nums text-foreground sm:text-4xl">
         {value}
       </span>
-      <span className="mt-1 text-[0.7rem] uppercase tracking-wide text-muted-foreground">
+      <span className="mt-2 font-sans text-[0.6rem] uppercase tracking-[0.18em] text-muted-foreground">
         {label}
       </span>
     </div>
@@ -45,23 +45,23 @@ export function TimeCounter() {
   }, [])
 
   return (
-    <section className="mx-4 rounded-3xl border border-border bg-card p-5 shadow-sm">
-      <div className="mb-4 flex items-center justify-center gap-2">
-        <Heart className="size-4 fill-primary text-primary" aria-hidden="true" />
-        <h2 className="font-serif text-xl text-foreground">Juntos há</h2>
-        <Heart className="size-4 fill-primary text-primary" aria-hidden="true" />
+    <section className="border-y border-border/80 py-7 sm:py-9" aria-label="Tempo juntos" data-reveal>
+      <div className="mb-5 flex items-center justify-center gap-2">
+        <Heart className="size-3.5 fill-primary text-primary" aria-hidden="true" />
+        <h2 className="font-sans text-[0.65rem] uppercase tracking-[0.22em] text-muted-foreground">Juntos há</h2>
+        <Heart className="size-3.5 fill-primary text-primary" aria-hidden="true" />
       </div>
-      <div className="flex items-start justify-center gap-3 sm:gap-5">
+      <div className="flex items-start justify-center gap-2 sm:gap-5" aria-live="off">
         <Unit value={elapsed?.days ?? 0} label="dias" />
-        <span className="font-serif text-2xl text-muted-foreground">:</span>
+        <span className="pt-1 font-serif text-2xl text-accent">:</span>
         <Unit value={elapsed?.hours ?? 0} label="horas" />
-        <span className="font-serif text-2xl text-muted-foreground">:</span>
-        <Unit value={elapsed?.minutes ?? 0} label="min" />
-        <span className="font-serif text-2xl text-muted-foreground">:</span>
-        <Unit value={elapsed?.seconds ?? 0} label="seg" />
+        <span className="pt-1 font-serif text-2xl text-accent">:</span>
+        <Unit value={elapsed?.minutes ?? 0} label="minutos" />
+        <span className="pt-1 font-serif text-2xl text-accent">:</span>
+        <Unit value={elapsed?.seconds ?? 0} label="segundos" />
       </div>
-      <p className="mt-4 text-center text-sm text-muted-foreground text-pretty">
-        E contando cada segundo ao seu lado
+      <p className="mt-5 text-center font-serif text-lg italic text-muted-foreground">
+        E ainda parece o começo.
       </p>
     </section>
   )

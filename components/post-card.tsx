@@ -15,135 +15,108 @@ export function PostCard({ moment, priority = false }: { moment: Moment; priorit
   const [burst, setBurst] = useState(false)
 
   function toggleLike() {
-    setLiked((prev) => {
-      setLikes((n) => (prev ? n - 1 : n + 1))
-      return !prev
-    })
+    const nextLiked = !liked
+    setLiked(nextLiked)
+    setLikes((count) => count + (nextLiked ? 1 : -1))
   }
 
   function doubleTapLike() {
     if (!liked) {
       setLiked(true)
-      setLikes((n) => n + 1)
+      setLikes((count) => count + 1)
     }
     setBurst(true)
-    window.setTimeout(() => setBurst(false), 800)
+    window.setTimeout(() => setBurst(false), 650)
   }
 
-  function submitComment(e: React.FormEvent) {
-    e.preventDefault()
+  function submitComment(event: React.FormEvent) {
+    event.preventDefault()
     const text = draft.trim()
     if (!text) return
-    setComments((prev) => [...prev, { author: 'voce', text }])
+    setComments((previous) => [...previous, { author: 'você', text }])
     setDraft('')
   }
 
+  const reverseOnDesktop = moment.id % 2 === 0
+
   return (
-    <article className="border-b border-border pb-4">
-      {/* header */}
-      <div className="flex items-center gap-3 px-4 py-3">
-        <div className="rounded-full bg-gradient-to-tr from-primary via-chart-2 to-accent p-[2px]">
-          <div className="flex size-9 items-center justify-center rounded-full bg-card">
-            <Heart className="size-4 fill-primary text-primary" aria-hidden="true" />
-          </div>
-        </div>
-        <div className="flex flex-col leading-tight">
-          <span className="text-sm font-semibold text-foreground">{PROFILE.username}</span>
+    <article className="grid gap-5 py-8 sm:grid-cols-[1.1fr_0.9fr] sm:items-center sm:gap-9 sm:py-11" data-reveal>
+      <button
+        type="button"
+        onDoubleClick={doubleTapLike}
+        className={`photo-frame relative block aspect-[4/3] w-full overflow-hidden bg-secondary ${reverseOnDesktop ? 'sm:order-2' : ''}`}
+        aria-label={`Foto: ${moment.caption}`}
+      >
+        <Image
+          src={moment.image}
+          alt={moment.caption}
+          fill
+          sizes="(max-width: 640px) 100vw, 520px"
+          className="object-cover"
+          priority={priority}
+        />
+        {burst && (
+          <Heart className="pointer-events-none absolute left-1/2 top-1/2 size-16 -translate-x-1/2 -translate-y-1/2 animate-in fade-in zoom-in-75 fill-primary text-primary drop-shadow" aria-hidden="true" />
+        )}
+      </button>
+
+      <div className={`flex min-w-0 flex-col ${reverseOnDesktop ? 'sm:order-1' : ''}`}>
+        <div className="flex items-center justify-between gap-3 border-b border-border/70 pb-3">
+          <p className="font-sans text-[0.62rem] uppercase tracking-[0.18em] text-primary">{moment.date}</p>
           <span className="flex items-center gap-1 text-xs text-muted-foreground">
             <MapPin className="size-3" aria-hidden="true" />
             {moment.location}
           </span>
         </div>
-      </div>
 
-      {/* photo */}
-      <button
-        type="button"
-        onDoubleClick={doubleTapLike}
-        className="relative flex aspect-square w-full items-center justify-center overflow-hidden bg-secondary"
-        aria-label={`Foto: ${moment.caption}`}
-      >
-        <Image
-          src={moment.image || "/placeholder.svg"}
-          alt={moment.caption}
-          fill
-          sizes="(max-width: 480px) 100vw, 480px"
-          className="object-cover"
-          priority={priority}
-        />
-        {burst && (
-          <Heart className="pointer-events-none absolute size-24 animate-ping fill-primary text-primary drop-shadow-lg" aria-hidden="true" />
-        )}
-      </button>
-
-      {/* actions */}
-      <div className="flex items-center justify-between px-4 pt-3">
-        <div className="flex items-center gap-4">
-          <button type="button" onClick={toggleLike} aria-label="Curtir" aria-pressed={liked}>
-            <Heart
-              className={`size-6 transition-transform hover:scale-110 ${
-                liked ? 'fill-primary text-primary' : 'text-foreground'
-              }`}
-              aria-hidden="true"
-            />
-          </button>
-          <MessageCircle className="size-6 text-foreground" aria-hidden="true" />
-          <Send className="size-6 text-foreground" aria-hidden="true" />
-        </div>
-        <button
-          type="button"
-          onClick={() => setSaved((s) => !s)}
-          aria-label="Salvar"
-          aria-pressed={saved}
-        >
-          <Bookmark
-            className={`size-6 transition-transform hover:scale-110 ${
-              saved ? 'fill-foreground text-foreground' : 'text-foreground'
-            }`}
-            aria-hidden="true"
-          />
-        </button>
-      </div>
-
-      {/* likes + caption */}
-      <div className="px-4 pt-2">
-        <p className="text-sm font-semibold text-foreground">{likes} curtidas</p>
-        <p className="mt-1 text-sm leading-relaxed text-foreground text-pretty">
-          <span className="font-semibold">{PROFILE.username}</span> {moment.caption}
+        <p className="mt-4 font-serif text-2xl leading-[1.15] text-foreground sm:text-3xl">
+          {moment.caption}
         </p>
+        <p className="mt-3 font-sans text-[0.68rem] uppercase tracking-[0.17em] text-muted-foreground">{PROFILE.username}</p>
 
+        <div className="mt-5 flex items-center justify-between border-y border-border/70 py-3">
+          <div className="flex items-center gap-4">
+            <button type="button" onClick={toggleLike} aria-label="Curtir" aria-pressed={liked} className="transition-transform duration-300 hover:scale-110">
+              <Heart className={`size-5 ${liked ? 'fill-primary text-primary' : 'text-foreground'}`} aria-hidden="true" />
+            </button>
+            <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <MessageCircle className="size-4" aria-hidden="true" />
+              {comments.length}
+            </span>
+            <button type="button" aria-label="Compartilhar momento" className="text-muted-foreground transition-colors hover:text-primary">
+              <Send className="size-4" aria-hidden="true" />
+            </button>
+          </div>
+          <button type="button" onClick={() => setSaved((previous) => !previous)} aria-label="Salvar" aria-pressed={saved}>
+            <Bookmark className={`size-5 ${saved ? 'fill-foreground text-foreground' : 'text-foreground'}`} aria-hidden="true" />
+          </button>
+        </div>
+
+        <p className="mt-3 text-xs text-muted-foreground">{likes} curtidas</p>
         {comments.length > 0 && (
-          <ul className="mt-2 space-y-1">
-            {comments.map((c, i) => (
-              <li key={i} className="text-sm text-foreground">
-                <span className="font-semibold">{c.author}</span> {c.text}
+          <ul className="mt-3 flex flex-col gap-2">
+            {comments.map((comment, index) => (
+              <li key={`${comment.author}-${index}`} className="text-sm leading-6 text-foreground">
+                <span className="mr-2 font-medium">{comment.author}</span>{' '}{comment.text}
               </li>
             ))}
           </ul>
         )}
 
-        <p className="mt-2 text-xs uppercase tracking-wide text-muted-foreground">
-          {moment.date}
-        </p>
+        <form onSubmit={submitComment} className="mt-4 flex items-center gap-3 border-b border-border/70 pb-2">
+          <input
+            type="text"
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            placeholder="Deixe uma lembrança por aqui"
+            aria-label="Escreva um comentário"
+            className="min-w-0 flex-1 bg-transparent py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground/80 focus:placeholder:text-muted-foreground"
+          />
+          <button type="submit" disabled={!draft.trim()} className="text-xs font-medium uppercase tracking-[0.12em] text-primary transition-opacity disabled:opacity-40">
+            Enviar
+          </button>
+        </form>
       </div>
-
-      {/* add comment */}
-      <form onSubmit={submitComment} className="mt-3 flex items-center gap-2 px-4">
-        <input
-          type="text"
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          placeholder="Escreva um comentário fofo..."
-          className="flex-1 rounded-full border border-input bg-background px-4 py-2 text-sm text-foreground outline-none placeholder:text-muted-foreground focus:border-primary"
-        />
-        <button
-          type="submit"
-          disabled={!draft.trim()}
-          className="text-sm font-semibold text-primary disabled:opacity-40"
-        >
-          Publicar
-        </button>
-      </form>
     </article>
   )
 }

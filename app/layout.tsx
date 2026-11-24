@@ -1,35 +1,30 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { Nunito, Dancing_Script } from 'next/font/google'
+import { Cormorant_Garamond, DM_Sans } from 'next/font/google'
 import './globals.css'
 
-const nunito = Nunito({
+const bodyFont = DM_Sans({
   subsets: ['latin'],
-  weight: ['400', '600', '700', '800'],
-  variable: '--font-nunito',
+  variable: '--font-body',
   display: 'swap',
-  fallback: ['ui-sans-serif', 'system-ui', 'sans-serif'],
-  adjustFontFallback: false,
 })
 
-const dancing = Dancing_Script({
+const editorialFont = Cormorant_Garamond({
   subsets: ['latin'],
-  weight: ['400', '600', '700'],
-  variable: '--font-dancing',
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-editorial',
   display: 'swap',
-  fallback: ['ui-serif', 'Georgia', 'serif'],
-  adjustFontFallback: false,
 })
 
 export const metadata: Metadata = {
-  title: 'Nossos Momentos',
-  description: 'Um cantinho só nosso, cheio dos nossos momentos mais fofos.',
+  title: 'Nossos Momentos — um álbum só nosso',
+  description: 'Uma coleção íntima dos dias, lugares e pequenos instantes que fazem a nossa história.',
   generator: 'v0.app',
 }
 
 export const viewport: Viewport = {
   colorScheme: 'light',
-  themeColor: '#f7a8b8',
+  themeColor: '#f5efe6',
 }
 
 export default function RootLayout({
@@ -38,7 +33,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="pt-BR" className={`${nunito.variable} ${dancing.variable} bg-background`}>
+    <html lang="pt-BR" className={`${bodyFont.variable} ${editorialFont.variable} bg-background`}>
       <body className="font-sans antialiased">
         {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}
