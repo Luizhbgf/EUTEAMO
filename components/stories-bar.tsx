@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import Image from 'next/image'
 import { Plus, X, Heart } from 'lucide-react'
 import { STORIES } from '@/lib/moments'
@@ -8,6 +9,11 @@ import { STORIES } from '@/lib/moments'
 export function StoriesBar() {
   const [activeId, setActiveId] = useState<number | null>(null)
   const [reacted, setReacted] = useState(false)
+  const [portalRoot, setPortalRoot] = useState<HTMLElement | null>(null)
+
+  useEffect(() => {
+    setPortalRoot(document.body)
+  }, [])
 
   const active = activeId !== null ? STORIES.find((s) => s.id === activeId) ?? null : null
 
@@ -17,12 +23,12 @@ export function StoriesBar() {
   }
 
   return (
-    <section className="mt-5 border-y border-border py-4">
-      <div className="flex gap-4 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <section className="border-b border-border/80 py-6" aria-label="Fragmentos em destaque" data-reveal>
+      <div className="flex gap-5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <div className="flex w-16 shrink-0 flex-col items-center gap-1">
           <button
             type="button"
-            className="flex size-16 items-center justify-center rounded-full border-2 border-dashed border-primary/60 bg-secondary text-primary transition-transform hover:scale-105"
+            className="flex size-14 items-center justify-center rounded-full border border-border text-primary transition-colors duration-300 hover:bg-secondary"
             aria-label="Adicionar novo momento"
           >
             <Plus className="size-6" aria-hidden="true" />
@@ -35,16 +41,16 @@ export function StoriesBar() {
             <button
               type="button"
               onClick={() => openStory(story.id)}
-              className="rounded-full bg-gradient-to-tr from-primary via-chart-2 to-accent p-[2px] transition-transform hover:scale-105"
+              className="rounded-full border border-border p-1 transition-colors duration-300 hover:border-primary"
               aria-label={`Ver story: ${story.label}`}
             >
-              <div className="rounded-full bg-card p-[2px]">
+              <div className="block overflow-hidden rounded-full bg-secondary">
                 <Image
                   src={story.image || '/placeholder.svg'}
                   alt={story.label}
-                  width={56}
-                  height={56}
-                  className="size-14 rounded-full object-cover"
+                  width={48}
+                  height={48}
+                  className="size-12 shrink-0 rounded-full object-cover"
                 />
               </div>
             </button>
@@ -53,7 +59,7 @@ export function StoriesBar() {
         ))}
       </div>
 
-      {active && (
+      {active && portalRoot && createPortal(
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/70 p-4 animate-in fade-in duration-200"
           role="dialog"
@@ -62,10 +68,10 @@ export function StoriesBar() {
           onClick={() => setActiveId(null)}
         >
           <div
-            className="relative w-full max-w-sm overflow-hidden rounded-3xl bg-card shadow-xl animate-in zoom-in-95 duration-300"
+            className="relative max-h-[calc(100svh-2rem)] w-full max-w-sm overflow-hidden rounded-3xl bg-card shadow-xl animate-in zoom-in-95 duration-300"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="relative aspect-[4/5] w-full">
+            <div className="relative aspect-[4/5] max-h-[calc(100svh-2rem)] w-full">
               <Image
                 src={active.image || '/placeholder.svg'}
                 alt={active.label}
@@ -99,7 +105,8 @@ export function StoriesBar() {
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        portalRoot,
       )}
     </section>
   )

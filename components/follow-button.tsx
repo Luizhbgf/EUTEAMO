@@ -12,10 +12,10 @@ export function FollowButton() {
         type="button"
         onClick={() => setFollowing((f) => !f)}
         aria-pressed={following}
-        className={`flex flex-1 items-center justify-center gap-2 rounded-2xl px-4 py-2 text-sm font-semibold transition-colors ${
+        className={`flex flex-1 items-center justify-center gap-2 border px-4 py-2.5 text-sm font-medium transition-colors duration-300 ${
           following
-            ? 'bg-secondary text-secondary-foreground'
-            : 'bg-primary text-primary-foreground'
+            ? 'border-border text-foreground hover:bg-secondary'
+            : 'border-primary bg-primary text-primary-foreground hover:bg-primary/90'
         }`}
       >
         {following ? (
@@ -32,7 +32,7 @@ export function FollowButton() {
       </button>
       <button
         type="button"
-        className="flex flex-1 items-center justify-center rounded-2xl bg-secondary px-4 py-2 text-sm font-semibold text-secondary-foreground transition-colors hover:brightness-95"
+        className="flex flex-1 items-center justify-center border border-border px-4 py-2.5 text-sm font-medium text-foreground transition-colors duration-300 hover:bg-secondary"
       >
         Mandar beijo
       </button>
