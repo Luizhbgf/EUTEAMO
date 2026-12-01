@@ -7,6 +7,10 @@ const categories = ['encontros', 'viagens', 'cotidiano', 'marcos', 'cultura', 'c
 
 export async function POST(request: Request) {
   if (!(await hasAlbumSession())) return NextResponse.json({ error: 'A sessão do álbum expirou.' }, { status: 401 })
+  const contentLength = Number(request.headers.get('content-length'))
+  if (Number.isFinite(contentLength) && contentLength > 700 * 1024) {
+    return NextResponse.json({ error: 'O envio precisa ter até 700 KB.' }, { status: 413 })
+  }
 
   const form = await request.formData()
   const file = form.get('photo')
@@ -68,6 +72,13 @@ export async function POST(request: Request) {
 
   const photo = isLocked ? null : await supabase.storage.from('moments-photos').createSignedUrl(objectPath, 60 * 60 * 24 * 30)
   return NextResponse.json({
-    moment: { ...insert.data, image_url: photo?.data?.signedUrl ?? null, notes: [] },
+    moment: {
+      ...insert.data,
+      title: isLocked ? 'Uma lembrança guardada' : insert.data.title,
+      caption: isLocked ? '' : insert.data.caption,
+      location: isLocked ? '' : insert.data.location,
+      image_url: photo?.data?.signedUrl ?? null,
+      notes: [],
+    },
   }, { status: 201 })
 }

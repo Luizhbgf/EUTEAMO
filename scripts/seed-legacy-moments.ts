@@ -79,6 +79,23 @@ async function migrateMemory(input: {
   process.stdout.write(`Migrado: ${input.title} (${Math.round(optimized.byteLength / 1024)} KB)\n`)
 }
 
+async function migrateCoverImage() {
+  const storage = supabase.storage.from('moments-photos')
+  const { data: objects, error: listError } = await storage.list('profile', { search: 'couple-cover.jpg' })
+  if (listError) throw listError
+  if (objects?.some((object) => object.name === 'couple-cover.jpg')) return
+
+  const original = await readFile(join(process.cwd(), 'public', 'photos', 'perfil.jpeg'))
+  const optimized = await sharp(original).rotate().resize({ width: 1800, height: 1800, fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 82, mozjpeg: true }).toBuffer()
+  const upload = await storage.upload('profile/couple-cover.jpg', new Blob([new Uint8Array(optimized)], { type: 'image/jpeg' }), {
+    contentType: 'image/jpeg',
+    cacheControl: '31536000',
+    upsert: false,
+  })
+  if (upload.error) throw upload.error
+  process.stdout.write(`Retrato de capa migrado (${Math.round(optimized.byteLength / 1024)} KB)\n`)
+}
+
 async function main() {
   for (const moment of MOMENTS) {
     await migrateMemory({
@@ -99,6 +116,7 @@ async function main() {
     photoPath: '/photos/ilustracao.jpeg',
     notes: [],
   })
+  await migrateCoverImage()
 
   process.stdout.write(`\nAs datas legadas foram registradas como ${momentDate}, pois os dados antigos guardavam apenas rótulos como “Recentemente”.\n`)
 }

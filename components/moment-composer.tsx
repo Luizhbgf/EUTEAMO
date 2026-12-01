@@ -100,7 +100,7 @@ export function MomentComposer({ onCreated }: { onCreated: (moment: EditorialMom
             <label htmlFor="moment-photo" className="mt-2 flex min-h-24 cursor-pointer flex-col items-center justify-center border border-dashed border-border px-4 py-5 text-center text-sm text-muted-foreground hover:border-primary">
               <span>{photoName || 'Escolher da galeria ou tirar uma foto'}</span><span className="mt-1 text-xs">A foto será otimizada para até 400 KB.</span>
             </label>
-            <input id="moment-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/avif" capture="environment" className="sr-only" required onChange={(event) => setPhotoName(event.target.files?.[0]?.name ?? '')} />
+            <input id="moment-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only" required onChange={(event) => setPhotoName(event.target.files?.[0]?.name ?? '')} />
           </div>
           <div><label htmlFor="moment-title" className="eyebrow">título</label><input id="moment-title" name="title" required maxLength={160} className="form-control mt-2" placeholder="O nome desta lembrança" /></div>
           <div><label htmlFor="moment-date" className="eyebrow">data do momento</label><input id="moment-date" name="moment_date" type="date" required value={momentDate} onChange={(event) => setMomentDate(event.target.value)} className="form-control mt-2" /></div>

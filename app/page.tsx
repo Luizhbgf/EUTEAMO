@@ -40,15 +40,26 @@ async function getMoments(): Promise<EditorialMoment[]> {
     const image = locked ? null : await supabase.storage.from('moments-photos').createSignedUrl(moment.image_url, 60 * 60 * 24 * 30)
     return {
       ...moment,
+      title: locked ? 'Uma lembrança guardada' : moment.title,
+      caption: locked ? '' : moment.caption,
+      location: locked ? '' : moment.location,
       image_url: image?.data?.signedUrl ?? null,
       notes: locked ? [] : notesByMoment.get(moment.id) ?? [],
     }
   }))
 }
 
+async function getCoverImage() {
+  const supabase = createAdminClient()
+  const { data } = await supabase.storage.from('moments-photos').createSignedUrl('profile/couple-cover.jpg', 60 * 60 * 24 * 30)
+  return data?.signedUrl ?? null
+}
+
 export default async function Page() {
   if (!(await hasAlbumSession())) return <EntranceGate />
-  const moments = await getMoments()
+  const [moments, coverImage] = await Promise.all([getMoments(), getCoverImage()])
+  const letterMoment = moments.find((moment) => moment.category === 'cartas')
+  const letter = letterMoment ? { title: letterMoment.title, caption: letterMoment.caption } : null
 
   return (
     <AppShell>
@@ -60,8 +71,8 @@ export default async function Page() {
         </header>
 
         <section className="grid gap-8 py-10 sm:grid-cols-[0.82fr_1.18fr] sm:items-center sm:gap-14 sm:py-16" data-reveal>
-          <div className="photo-frame relative mx-auto aspect-[4/3] w-full max-w-sm overflow-hidden bg-secondary sm:max-w-none">
-            <Image src="/photos/perfil.jpeg" alt="Retrato do casal" fill priority sizes="(max-width: 640px) 90vw, 400px" className="object-cover" />
+          <div className="photo-frame relative mx-auto grid aspect-[4/3] w-full max-w-sm place-items-center overflow-hidden bg-secondary sm:max-w-none">
+            {coverImage ? <Image src={coverImage} alt="Retrato do casal" fill priority sizes="(max-width: 640px) 90vw, 400px" className="object-cover" unoptimized /> : <Heart className="size-12 fill-primary/20 text-primary" aria-hidden="true" />}
             <span className="absolute bottom-3 left-3 flex items-center gap-2 bg-background/90 px-3 py-1.5 text-[0.6rem] uppercase tracking-[0.16em] text-foreground"><LockKeyhole className="size-3" aria-hidden="true" /> só nosso</span>
           </div>
           <div>
@@ -74,7 +85,7 @@ export default async function Page() {
 
         <TimeCounter />
         <MomentFeed initialMoments={moments} />
-        <LoveLetter />
+        <LoveLetter letter={letter} />
 
         <footer className="flex flex-col items-center gap-3 border-t border-border/80 px-4 py-12 text-center" data-reveal>
           <Heart className="size-4 fill-primary text-primary" aria-hidden="true" />
