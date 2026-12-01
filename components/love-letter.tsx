@@ -1,17 +1,12 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { createPortal } from 'react-dom'
+import { useState } from 'react'
 import { Heart, Mail, X } from 'lucide-react'
-import { POEM } from '@/lib/poem'
+type Letter = { title: string; caption: string }
 
-export function LoveLetter() {
+export function LoveLetter({ letter }: { letter: Letter | null }) {
   const [open, setOpen] = useState(false)
-  const [portalRoot, setPortalRoot] = useState<HTMLElement | null>(null)
-
-  useEffect(() => {
-    setPortalRoot(document.body)
-  }, [])
+  if (!letter) return null
 
   return (
     <section aria-label="Cartinha" className="py-10 sm:py-14" data-reveal>
@@ -37,12 +32,12 @@ export function LoveLetter() {
         </button>
       </div>
 
-      {open && portalRoot && createPortal(
+      {open && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/45 p-4 animate-in fade-in duration-300"
           role="dialog"
           aria-modal="true"
-          aria-label={POEM.title}
+          aria-label={letter.title}
           onClick={() => setOpen(false)}
         >
           <div
@@ -60,26 +55,15 @@ export function LoveLetter() {
 
             <div className="mb-8 flex flex-col items-center gap-3 text-center">
               <Heart className="size-4 fill-primary text-primary" aria-hidden="true" />
-              <h3 className="font-serif text-4xl leading-tight text-foreground text-balance">{POEM.title}</h3>
+              <h3 className="font-serif text-4xl leading-tight text-foreground text-balance">{letter.title}</h3>
               <span className="font-sans text-[0.6rem] uppercase tracking-[0.2em] text-muted-foreground">Com carinho, para você</span>
             </div>
 
-            <div className="flex flex-col gap-6">
-              {POEM.stanzas.map((stanza, stanzaIndex) => (
-                <div key={stanzaIndex} className="flex flex-col gap-1">
-                  {stanza.map((line, lineIndex) => (
-                    <p key={lineIndex} className="font-serif text-xl leading-relaxed text-foreground text-pretty">
-                      {line}
-                    </p>
-                  ))}
-                </div>
-              ))}
-            </div>
+            <p className="whitespace-pre-line font-serif text-xl leading-relaxed text-foreground text-pretty">{letter.caption}</p>
 
             <p className="mt-9 border-t border-border pt-5 text-center font-serif text-xl italic text-primary">Com todo o meu amor</p>
           </div>
-        </div>,
-        portalRoot,
+        </div>
       )}
     </section>
   )

@@ -1,80 +1,87 @@
 'use client'
 
-import { useState } from 'react'
-import { Heart } from 'lucide-react'
+import { useState, type FormEvent } from 'react'
+import { useRouter } from 'next/navigation'
+import { Heart, KeyRound } from 'lucide-react'
 
-const TAUNTS = [
-  'Não',
-  'Tem certeza?',
-  'Pensa de novo...',
-  'Sério mesmo?',
-  'Ah, vai...',
-  'Não vale!',
-  'Me pega então',
-  'Tá difícil, né?',
-  'Desiste disso',
-  'Só clica no Sim',
-]
+export function EntranceGate() {
+  const router = useRouter()
+  const [pin, setPin] = useState('')
+  const [error, setError] = useState('')
+  const [pending, setPending] = useState(false)
+  const [noAttempts, setNoAttempts] = useState(0)
 
-export function EntranceGate({ onEnter }: { onEnter: () => void }) {
-  const [pos, setPos] = useState<{ x: number; y: number } | null>(null)
-  const [step, setStep] = useState(0)
-
-  function dodge() {
-    if (typeof window === 'undefined') return
-    const width = window.innerWidth
-    const height = window.innerHeight
-    const buttonWidth = 170
-    const buttonHeight = 64
-    const x = Math.max(16, Math.min(width - buttonWidth - 16, Math.random() * (width - buttonWidth)))
-    const y = Math.max(16, Math.min(height - buttonHeight - 16, Math.random() * (height - buttonHeight)))
-    setPos({ x, y })
-    setStep((current) => Math.min(current + 1, TAUNTS.length - 1))
+  function postponeEntry() {
+    setNoAttempts((attempts) => attempts + 1)
   }
 
-  const yesScale = 1 + step * 0.1
+  async function enter(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (pin.length !== 4 || pending) return
+    setPending(true)
+    setError('')
+    try {
+      const response = await fetch('/api/access', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pin }),
+      })
+      if (!response.ok) {
+        const result: unknown = await response.json()
+        const message = typeof result === 'object' && result !== null && 'error' in result && typeof result.error === 'string'
+          ? result.error
+          : 'Não foi possível abrir o álbum.'
+        setError(message)
+        setPin('')
+        return
+      }
+      router.refresh()
+    } catch {
+      setError('A conexão falhou. Tente novamente.')
+    } finally {
+      setPending(false)
+    }
+  }
 
   return (
-    <main className="fixed inset-0 z-50 flex items-center justify-center overflow-x-hidden overflow-y-auto bg-background px-6 py-6">
-      <section className="my-auto w-full max-w-lg border-y border-border/80 py-12 text-center sm:py-16">
-        <p className="font-sans text-[0.65rem] uppercase tracking-[0.25em] text-muted-foreground">Uma lembrança começa aqui</p>
-        <Heart className="mx-auto mt-8 size-5 fill-primary text-primary" aria-hidden="true" />
-        <h1 className="mt-5 font-serif text-5xl leading-[0.95] tracking-tight text-foreground text-balance sm:text-6xl">
-          Quer entrar no nosso cantinho?
+    <main className="fixed inset-0 z-50 grid min-h-dvh place-items-center overflow-y-auto bg-background px-5 py-3 sm:py-10">
+      <section className="my-auto w-full max-w-md border-y border-border px-2 py-4 text-center sm:py-16" aria-labelledby="gate-title">
+        <p className="eyebrow">um arquivo particular</p>
+        <Heart className="mx-auto mt-4 size-5 fill-primary text-primary" aria-hidden="true" />
+        <h1 id="gate-title" className="mt-4 font-serif text-4xl leading-[0.98] tracking-tight text-foreground sm:mt-6 sm:text-6xl">
+          Só nós sabemos o caminho.
         </h1>
-        <p className="mx-auto mt-5 max-w-xs text-sm leading-6 text-muted-foreground text-pretty">
-          Guardei aqui alguns pedaços dos dias que são só nossos.
+        <p className="mx-auto mt-3 max-w-xs text-sm leading-6 text-muted-foreground sm:mt-5">
+          Digite o nosso código para abrir estas lembranças.
         </p>
-
-        {step > 0 && (
-          <p className="mt-4 text-sm text-primary">
-            O botão do &quot;Não&quot; está um pouco tímido hoje.
-          </p>
-        )}
-
-        <div className="relative mt-9 flex items-center justify-center gap-3">
-          <button
-            type="button"
-            onClick={onEnter}
-            style={{ transform: `scale(${yesScale})` }}
-            className="border border-primary bg-primary px-7 py-3 text-sm font-medium tracking-wide text-primary-foreground transition-all duration-500 hover:bg-primary/90"
-          >
-            Sim, quero entrar
+        <form onSubmit={enter} className="mx-auto mt-4 flex max-w-xs flex-col gap-3 sm:mt-9 sm:gap-4">
+          <label htmlFor="album-pin" className="eyebrow">código de acesso</label>
+          <div className="flex items-center justify-center gap-3">
+            <KeyRound className="size-4 text-muted-foreground" aria-hidden="true" />
+            <input
+              id="album-pin"
+              type="password"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              pattern="[0-9]{4}"
+              maxLength={4}
+              value={pin}
+              onChange={(event) => setPin(event.target.value.replace(/\D/g, '').slice(0, 4))}
+              aria-describedby={error ? 'pin-error' : undefined}
+              aria-invalid={Boolean(error)}
+              className="w-36 border-b border-border bg-transparent py-1 text-center font-mono text-2xl tracking-[0.5em] text-foreground outline-none focus:border-primary"
+              autoFocus
+              required
+            />
+          </div>
+          {error && <p id="pin-error" role="alert" className="text-sm text-destructive">{error}</p>}
+          <button type="submit" disabled={pin.length !== 4 || pending} className="mt-1 bg-primary px-6 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
+            {pending ? 'Abrindo…' : 'Entrar no nosso cantinho'}
           </button>
-          <button
-            type="button"
-            onPointerEnter={dodge}
-            onPointerDown={(event) => {
-              event.preventDefault()
-              dodge()
-            }}
-            onClick={dodge}
-            style={pos ? { position: 'fixed', left: pos.x, top: pos.y } : undefined}
-            className="border border-border bg-background px-7 py-3 text-sm font-medium text-muted-foreground transition-colors duration-300 hover:text-foreground"
-          >
-            {TAUNTS[step]}
-          </button>
-        </div>
+        </form>
+        <button type="button" onPointerEnter={postponeEntry} onFocus={postponeEntry} onClick={postponeEntry} aria-label="Não, voltar depois" className="mt-1 rounded-full px-3 py-2 text-xs text-muted-foreground transition-transform duration-300 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" style={{ transform: `translateX(${noAttempts % 2 ? 8 : -4}px)` }}>
+          {noAttempts === 0 ? 'Não' : noAttempts < 3 ? 'Tem certeza?' : 'Eu espero você.'}
+        </button>
       </section>
     </main>
   )
