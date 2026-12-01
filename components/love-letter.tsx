@@ -1,17 +1,11 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { createPortal } from 'react-dom'
+import { useState } from 'react'
 import { Heart, Mail, X } from 'lucide-react'
 import { POEM } from '@/lib/poem'
 
 export function LoveLetter() {
   const [open, setOpen] = useState(false)
-  const [portalRoot, setPortalRoot] = useState<HTMLElement | null>(null)
-
-  useEffect(() => {
-    setPortalRoot(document.body)
-  }, [])
 
   return (
     <section aria-label="Cartinha" className="py-10 sm:py-14" data-reveal>
@@ -37,7 +31,7 @@ export function LoveLetter() {
         </button>
       </div>
 
-      {open && portalRoot && createPortal(
+      {open && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/45 p-4 animate-in fade-in duration-300"
           role="dialog"
@@ -78,8 +72,7 @@ export function LoveLetter() {
 
             <p className="mt-9 border-t border-border pt-5 text-center font-serif text-xl italic text-primary">Com todo o meu amor</p>
           </div>
-        </div>,
-        portalRoot,
+        </div>
       )}
     </section>
   )

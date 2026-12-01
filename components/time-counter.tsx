@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { Heart } from 'lucide-react'
-import { RELATIONSHIP_START } from '@/lib/moments'
+import { RELATIONSHIP_START } from '@/lib/relationship'
 
 type Elapsed = {
   days: number
@@ -39,9 +39,12 @@ export function TimeCounter() {
   const [elapsed, setElapsed] = useState<Elapsed | null>(null)
 
   useEffect(() => {
-    setElapsed(getElapsed())
+    const initial = window.setTimeout(() => setElapsed(getElapsed()), 0)
     const timer = setInterval(() => setElapsed(getElapsed()), 1000)
-    return () => clearInterval(timer)
+    return () => {
+      window.clearTimeout(initial)
+      clearInterval(timer)
+    }
   }, [])
 
   return (

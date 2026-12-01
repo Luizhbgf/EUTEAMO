@@ -17,14 +17,22 @@ const editorialFont = Cormorant_Garamond({
 })
 
 export const metadata: Metadata = {
-  title: 'Nossos Momentos — um álbum só nosso',
-  description: 'Uma coleção íntima dos dias, lugares e pequenos instantes que fazem a nossa história.',
-  generator: 'v0.app',
+  title: 'Nossos dias — um diário só nosso',
+  description: 'Um arquivo particular dos lugares, gestos e pequenos instantes que fizeram a nossa história.',
+  applicationName: 'Nossos dias',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'black-translucent',
+    title: 'Nossos dias',
+  },
+  formatDetection: { telephone: false },
+  icons: { apple: '/apple-icon.png' },
+  manifest: '/manifest.webmanifest',
 }
 
 export const viewport: Viewport = {
-  colorScheme: 'light',
-  themeColor: '#f5efe6',
+  colorScheme: 'dark',
+  themeColor: '#171614',
 }
 
 export default function RootLayout({

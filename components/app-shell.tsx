@@ -1,36 +1,33 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { EntranceGate } from '@/components/entrance-gate'
+import { useEffect, type ReactNode } from 'react'
 
-export function AppShell({ children }: { children: React.ReactNode }) {
-  const [entered, setEntered] = useState(false)
-
+export function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.classList.add('reveal-ready')
-    const targets = document.querySelectorAll<HTMLElement>('[data-reveal]')
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible')
-            observer.unobserve(entry.target)
-          }
-        })
-      },
-      { threshold: 0.12 },
-    )
-
-    targets.forEach((target) => observer.observe(target))
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible')
+          observer.unobserve(entry.target)
+        }
+      })
+    }, { threshold: 0.12 })
+    const observeTargets = (root: ParentNode) => root.querySelectorAll<HTMLElement>('[data-reveal]:not(.is-visible)').forEach((target) => observer.observe(target))
+    observeTargets(document)
+    const mutations = new MutationObserver((records) => records.forEach((record) => record.addedNodes.forEach((node) => {
+      if (node instanceof HTMLElement) {
+        if (node.matches('[data-reveal]')) observer.observe(node)
+        observeTargets(node)
+      }
+    })))
+    mutations.observe(document.body, { childList: true, subtree: true })
     return () => {
+      mutations.disconnect()
       observer.disconnect()
       document.documentElement.classList.remove('reveal-ready')
     }
-  }, [entered])
-
-  if (!entered) {
-    return <EntranceGate onEnter={() => setEntered(true)} />
-  }
+  }, [])
 
   return <div className="animate-in fade-in duration-700">{children}</div>
 }
