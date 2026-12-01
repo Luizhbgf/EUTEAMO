@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import { Heart, KeyRound } from 'lucide-react'
+import { PinMemoryClues } from '@/components/pin-memory-clues'
 
 export function EntranceGate() {
   const router = useRouter()
@@ -82,6 +83,7 @@ export function EntranceGate() {
         <button type="button" onPointerEnter={postponeEntry} onFocus={postponeEntry} onClick={postponeEntry} aria-label="Não, voltar depois" className="mt-1 rounded-full px-3 py-2 text-xs text-muted-foreground transition-transform duration-300 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" style={{ transform: `translateX(${noAttempts % 2 ? 8 : -4}px)` }}>
           {noAttempts === 0 ? 'Não' : noAttempts < 3 ? 'Tem certeza?' : 'Eu espero você.'}
         </button>
+        <PinMemoryClues />
       </section>
     </main>
   )
