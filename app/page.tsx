@@ -58,7 +58,7 @@ async function getCoverImage() {
 export default async function Page() {
   if (!(await hasAlbumSession())) return <EntranceGate />
   const [moments, coverImage] = await Promise.all([getMoments(), getCoverImage()])
-  const letterMoment = moments.find((moment) => moment.category === 'cartas')
+  const letterMoment = moments.find((moment) => moment.category === 'cartas' && Boolean(moment.caption))
   const letter = letterMoment ? { title: letterMoment.title, caption: letterMoment.caption } : null
 
   return (

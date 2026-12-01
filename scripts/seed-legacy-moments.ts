@@ -1,10 +1,9 @@
-import { readFile } from 'node:fs/promises'
+import { readFile, stat } from 'node:fs/promises'
 import { basename, join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { loadEnvConfig } from '@next/env'
 import { createClient } from '@supabase/supabase-js'
 import sharp from 'sharp'
-import { MOMENTS, RELATIONSHIP_START } from '../lib/moments'
-import { POEM } from '../lib/poem'
 import type { Database } from '../lib/supabase/database'
 
 loadEnvConfig(process.cwd(), process.env.NODE_ENV !== 'production')
@@ -14,6 +13,12 @@ const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE
 if (!supabaseUrl || !serviceKey) throw new Error('Configure SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY antes de migrar as memórias.')
 
 const supabase = createClient<Database>(supabaseUrl, serviceKey, { auth: { persistSession: false } })
+
+type LegacyNote = { author: string; text: string }
+type LegacyMoment = { id: number; caption: string; location: string; image: string; comments: LegacyNote[] }
+type LegacyMomentsModule = { MOMENTS: LegacyMoment[] }
+type LegacyPoemModule = { POEM: { title: string; stanzas: string[][] } }
+
 const momentTitles: Record<number, string> = {
   1: 'Uma flor para você',
   2: 'Meu lugar preferido',
@@ -26,7 +31,7 @@ const momentTitles: Record<number, string> = {
   9: 'Nossa parceira de descobertas',
   10: 'A primeira foto no CCBB',
 }
-const momentDate = RELATIONSHIP_START.toISOString().slice(0, 10)
+const momentDate = '2023-05-20'
 
 async function migrateMemory(input: {
   title: string
@@ -96,7 +101,33 @@ async function migrateCoverImage() {
   process.stdout.write(`Retrato de capa migrado (${Math.round(optimized.byteLength / 1024)} KB)\n`)
 }
 
+async function loadLegacySource<T extends object>(filePath: string): Promise<T> {
+  const sourcePath = join(process.cwd(), filePath)
+  try {
+    await stat(sourcePath)
+  } catch {
+    throw new Error(`A fonte legada ${filePath} não está disponível. Para uma nova importação, restaure as fontes e fotos originais em um ambiente privado.`)
+  }
+  const moduleValue: unknown = await import(pathToFileURL(sourcePath).href)
+  if (typeof moduleValue !== 'object' || moduleValue === null) throw new Error(`A fonte ${filePath} não contém dados válidos.`)
+  return moduleValue as T
+}
+
 async function main() {
+  const legacyTitles = [...Object.values(momentTitles), 'O Nosso Abrigo']
+  const [existing, coverObjects] = await Promise.all([
+    supabase.from('moments').select('title').in('title', legacyTitles),
+    supabase.storage.from('moments-photos').list('profile', { search: 'couple-cover.jpg' }),
+  ])
+  if (existing.error) throw existing.error
+  if (coverObjects.error) throw coverObjects.error
+  if (existing.data.length === legacyTitles.length && coverObjects.data.some((object) => object.name === 'couple-cover.jpg')) {
+    process.stdout.write('As memórias legadas e o retrato de capa já estão migrados.\n')
+    return
+  }
+
+  const { MOMENTS } = await loadLegacySource<LegacyMomentsModule>('lib/moments.ts')
+  const { POEM } = await loadLegacySource<LegacyPoemModule>('lib/poem.ts')
   for (const moment of MOMENTS) {
     await migrateMemory({
       title: momentTitles[moment.id],
