@@ -1,6 +1,8 @@
+import { createServerClient } from '@supabase/ssr'
+import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
 import { checkAuthRateLimit } from '@/lib/auth-rate-limit'
-import { createClient } from '@/lib/supabase/server'
+import type { Database } from '@/lib/supabase/database'
 
 export async function POST(request: Request) {
   if (!request.headers.get('content-type')?.toLowerCase().includes('application/json')) {
@@ -24,7 +26,26 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'E-mail ou senha inválidos.' }, { status: 400 })
   }
 
-  const supabase = await createClient()
+  const cookieStore = await cookies()
+  const response = NextResponse.json({ ok: true })
+  const supabase = createServerClient<Database>(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookieOptions: { secure: process.env.NODE_ENV === 'production' },
+      cookies: {
+        getAll() {
+          return cookieStore.getAll()
+        },
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value, options }) => {
+            cookieStore.set(name, value, options)
+            response.cookies.set(name, value, options)
+          })
+        },
+      },
+    },
+  )
   const { error } = await supabase.auth.signInWithPassword({ email, password })
   if (error) {
     if (/email not confirmed/i.test(error.message)) {
@@ -39,5 +60,5 @@ export async function POST(request: Request) {
     console.error('[auth] sign-in failed')
     return NextResponse.json({ error: 'O serviço de autenticação está indisponível no momento.' }, { status: 503 })
   }
-  return NextResponse.json({ ok: true })
+  return response
 }
