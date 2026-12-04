@@ -1,11 +1,12 @@
 import { NextResponse } from 'next/server'
-import { hasAlbumSession } from '@/lib/album-session'
+import { getCurrentProfile } from '@/lib/auth'
 import { createAdminClient } from '@/lib/supabase/admin'
 
 type RouteContext = { params: Promise<{ id: string }> }
 
 export async function POST(request: Request, { params }: RouteContext) {
-  if (!(await hasAlbumSession())) return NextResponse.json({ error: 'A sessão do álbum expirou.' }, { status: 401 })
+  const account = await getCurrentProfile()
+  if (!account) return NextResponse.json({ error: 'Entre novamente para continuar.' }, { status: 401 })
   const { id } = await params
   if (!/^[0-9a-f-]{36}$/i.test(id)) return NextResponse.json({ error: 'Memória inválida.' }, { status: 400 })
 
@@ -17,9 +18,9 @@ export async function POST(request: Request, { params }: RouteContext) {
   }
   const fields = typeof input === 'object' && input !== null ? input : {}
   const content = 'content' in fields && typeof fields.content === 'string' ? fields.content.trim() : ''
-  const authorName = 'author_name' in fields && typeof fields.author_name === 'string' ? fields.author_name.trim() : ''
-  if (!content || content.length > 2000 || !['Você', 'Meu amor'].includes(authorName)) {
-    return NextResponse.json({ error: 'Escreva um bilhete e escolha quem está deixando-o.' }, { status: 400 })
+  const authorName = account.profile.display_name || account.profile.email
+  if (!content || content.length > 2000) {
+    return NextResponse.json({ error: 'Escreva um bilhete de até 2.000 caracteres.' }, { status: 400 })
   }
 
   const supabase = createAdminClient()

@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     title: 'Nossos dias',
   },
   formatDetection: { telephone: false },
-  icons: { apple: '/apple-icon.png' },
+  icons: { apple: '/icons/icon-192.png' },
   manifest: '/manifest.webmanifest',
 }
 
