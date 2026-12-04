@@ -2,41 +2,44 @@
 
 import { useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
-import { Heart, KeyRound } from 'lucide-react'
-import { PinMemoryClues } from '@/components/pin-memory-clues'
+import { Heart, LockKeyhole, Mail } from 'lucide-react'
+import { MemoryMatchGame } from '@/components/memory-match-game'
+
+type AuthMode = 'sign-in' | 'sign-up'
 
 export function EntranceGate() {
   const router = useRouter()
-  const [pin, setPin] = useState('')
+  const [mode, setMode] = useState<AuthMode>('sign-in')
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
-  const [noAttempts, setNoAttempts] = useState(0)
 
-  function postponeEntry() {
-    setNoAttempts((attempts) => attempts + 1)
-  }
-
-  async function enter(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (pin.length !== 4 || pending) return
+    if (pending) return
     setPending(true)
     setError('')
+    setMessage('')
     try {
-      const response = await fetch('/api/access', {
+      const response = await fetch(`/api/auth/${mode}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ pin }),
+        body: JSON.stringify({ name, email, password }),
       })
+      const result: unknown = await response.json()
+      const details = typeof result === 'object' && result !== null ? result : {}
       if (!response.ok) {
-        const result: unknown = await response.json()
-        const message = typeof result === 'object' && result !== null && 'error' in result && typeof result.error === 'string'
-          ? result.error
-          : 'Não foi possível abrir o álbum.'
-        setError(message)
-        setPin('')
+        setError('error' in details && typeof details.error === 'string' ? details.error : 'Não foi possível continuar.')
         return
       }
-      router.refresh()
+      if (mode === 'sign-up' && 'confirmationRequired' in details && details.confirmationRequired) {
+        setMessage('Confira sua caixa de entrada e confirme o e-mail para entrar. O link também pode chegar na pasta de spam.')
+      } else {
+        router.refresh()
+      }
     } catch {
       setError('A conexão falhou. Tente novamente.')
     } finally {
@@ -44,46 +47,32 @@ export function EntranceGate() {
     }
   }
 
+  function changeMode(nextMode: AuthMode) {
+    setMode(nextMode)
+    setError('')
+    setMessage('')
+  }
+
   return (
-    <main className="fixed inset-0 z-50 grid min-h-dvh place-items-center overflow-y-auto bg-background px-5 py-3 sm:py-10">
-      <section className="my-auto w-full max-w-md border-y border-border px-2 py-4 text-center sm:py-16" aria-labelledby="gate-title">
+    <main className="grid min-h-dvh place-items-center overflow-y-auto bg-background px-5 py-8 sm:py-12">
+      <section className="w-full max-w-md border-y border-border px-2 py-8 text-center sm:py-12" aria-labelledby="gate-title">
         <p className="eyebrow">um arquivo particular</p>
         <Heart className="mx-auto mt-4 size-5 fill-primary text-primary" aria-hidden="true" />
-        <h1 id="gate-title" className="mt-4 font-serif text-4xl leading-[0.98] tracking-tight text-foreground sm:mt-6 sm:text-6xl">
-          Só nós sabemos o caminho.
-        </h1>
-        <p className="mx-auto mt-3 max-w-xs text-sm leading-6 text-muted-foreground sm:mt-5">
-          Digite o nosso código para abrir estas lembranças.
-        </p>
-        <form onSubmit={enter} className="mx-auto mt-4 flex max-w-xs flex-col gap-3 sm:mt-9 sm:gap-4">
-          <label htmlFor="album-pin" className="eyebrow">código de acesso</label>
-          <div className="flex items-center justify-center gap-3">
-            <KeyRound className="size-4 text-muted-foreground" aria-hidden="true" />
-            <input
-              id="album-pin"
-              type="password"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              pattern="[0-9]{4}"
-              maxLength={4}
-              value={pin}
-              onChange={(event) => setPin(event.target.value.replace(/\D/g, '').slice(0, 4))}
-              aria-describedby={error ? 'pin-error' : undefined}
-              aria-invalid={Boolean(error)}
-              className="w-36 border-b border-border bg-transparent py-1 text-center font-mono text-2xl tracking-[0.5em] text-foreground outline-none focus:border-primary"
-              autoFocus
-              required
-            />
-          </div>
-          {error && <p id="pin-error" role="alert" className="text-sm text-destructive">{error}</p>}
-          <button type="submit" disabled={pin.length !== 4 || pending} className="mt-1 bg-primary px-6 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
-            {pending ? 'Abrindo…' : 'Entrar no nosso cantinho'}
-          </button>
+        <h1 id="gate-title" className="mt-4 font-serif text-4xl leading-tight tracking-tight text-foreground sm:text-5xl">Só nós sabemos o caminho.</h1>
+        <p className="mx-auto mt-4 max-w-xs text-sm leading-6 text-muted-foreground">Entre para abrir estas lembranças ou crie seu acesso pessoal.</p>
+        <div className="mx-auto mt-7 flex max-w-xs border-b border-border" role="group" aria-label="Acesso à conta">
+          <button type="button" aria-pressed={mode === 'sign-in'} onClick={() => changeMode('sign-in')} className={`flex-1 px-3 py-3 text-sm ${mode === 'sign-in' ? 'border-b border-primary text-foreground' : 'text-muted-foreground'}`}>Entrar</button>
+          <button type="button" aria-pressed={mode === 'sign-up'} onClick={() => changeMode('sign-up')} className={`flex-1 px-3 py-3 text-sm ${mode === 'sign-up' ? 'border-b border-primary text-foreground' : 'text-muted-foreground'}`}>Criar conta</button>
+        </div>
+        <form onSubmit={submit} className="mx-auto mt-5 flex max-w-xs flex-col gap-4 text-left">
+          {mode === 'sign-up' && <div><label htmlFor="auth-name" className="eyebrow">seu nome</label><input id="auth-name" className="form-control mt-2" autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} minLength={2} maxLength={80} required /></div>}
+          <div><label htmlFor="auth-email" className="eyebrow">e-mail</label><div className="relative mt-2"><Mail className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" /><input id="auth-email" type="email" className="form-control pl-10" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} maxLength={254} required /></div></div>
+          <div><label htmlFor="auth-password" className="eyebrow">senha</label><div className="relative mt-2"><LockKeyhole className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" /><input id="auth-password" type="password" className="form-control pl-10" autoComplete={mode === 'sign-up' ? 'new-password' : 'current-password'} value={password} onChange={(event) => setPassword(event.target.value)} minLength={10} maxLength={128} required /></div><p className="mt-2 text-xs leading-5 text-muted-foreground">Use pelo menos 10 caracteres.</p></div>
+          {error && <p role="alert" className="text-sm leading-6 text-destructive">{error}</p>}
+          {message && <p role="status" className="text-sm leading-6 text-muted-foreground">{message}</p>}
+          <button type="submit" disabled={pending} className="mt-1 flex min-h-11 items-center justify-center gap-2 bg-primary px-5 py-3 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-60">{pending ? 'Aguarde…' : mode === 'sign-in' ? 'Entrar no nosso cantinho' : 'Criar meu acesso'}</button>
         </form>
-        <button type="button" onPointerEnter={postponeEntry} onFocus={postponeEntry} onClick={postponeEntry} aria-label="Não, voltar depois" className="mt-1 rounded-full px-3 py-2 text-xs text-muted-foreground transition-transform duration-300 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" style={{ transform: `translateX(${noAttempts % 2 ? 8 : -4}px)` }}>
-          {noAttempts === 0 ? 'Não' : noAttempts < 3 ? 'Tem certeza?' : 'Eu espero você.'}
-        </button>
-        <PinMemoryClues />
+        <div className="mt-8 border-t border-border pt-2 text-left"><MemoryMatchGame /></div>
       </section>
     </main>
   )

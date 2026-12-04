@@ -5,18 +5,20 @@ import Image from 'next/image'
 import { Bookmark, LockKeyhole, MapPin, MessageCircle, Send } from 'lucide-react'
 import { CATEGORY_LABELS, type EditorialMoment, type MomentNote } from '@/lib/moment-types'
 import { UnlockCountdown } from '@/components/unlock-countdown'
+import { MomentEditor } from '@/components/moment-editor'
 
 type MomentCardProps = {
   moment: EditorialMoment
   onNoteAdded: (momentId: string, note: MomentNote) => void
   reverseLayout?: boolean
+  canManage: boolean
+  onMomentUpdated: (moment: EditorialMoment) => void
 }
 
-export function MomentCard({ moment, onNoteAdded, reverseLayout = false }: MomentCardProps) {
+export function MomentCard({ moment, onNoteAdded, reverseLayout = false, canManage, onMomentUpdated }: MomentCardProps) {
   const [notesOpen, setNotesOpen] = useState(false)
   const [saved, setSaved] = useState(false)
   const [draft, setDraft] = useState('')
-  const [author, setAuthor] = useState('Você')
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
   const [now, setNow] = useState(0)
@@ -42,7 +44,7 @@ export function MomentCard({ moment, onNoteAdded, reverseLayout = false }: Momen
       const response = await fetch(`/api/moments/${moment.id}/notes`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ content, author_name: author }),
+        body: JSON.stringify({ content }),
       })
       const result: unknown = await response.json()
       if (!response.ok || typeof result !== 'object' || result === null || !('note' in result)) {
@@ -86,6 +88,7 @@ export function MomentCard({ moment, onNoteAdded, reverseLayout = false }: Momen
           {moment.location && <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><MapPin className="size-3.5" aria-hidden="true" />{moment.location}</span>}
         </div>
         <h3 className="mt-5 font-serif text-3xl leading-tight text-foreground sm:text-4xl">{locked ? 'Ainda não é hora' : moment.title}</h3>
+        {canManage && !locked && <MomentEditor moment={moment} onUpdated={(updated) => onMomentUpdated({ ...updated, notes: moment.notes })} />}
         {!locked && moment.caption && <p className="mt-3 whitespace-pre-line text-sm leading-7 text-muted-foreground">{moment.caption}</p>}
         <div className="mt-6 flex items-center justify-between border-y border-border/70 py-3">
           <button type="button" onClick={() => setNotesOpen((open) => !open)} aria-expanded={notesOpen} className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.12em] text-muted-foreground hover:text-foreground">
@@ -99,10 +102,7 @@ export function MomentCard({ moment, onNoteAdded, reverseLayout = false }: Momen
           <section className="mt-4" aria-label={`Bilhetes para ${moment.title}`}>
             {moment.notes.length > 0 ? <ul className="flex flex-col gap-3">{moment.notes.map((note) => <li key={note.id} className="border-l border-primary/50 pl-3 text-sm leading-6"><span className="font-medium text-foreground">{note.author_name}</span><p className="text-muted-foreground">{note.content}</p></li>)}</ul> : <p className="text-sm text-muted-foreground">Ainda não deixamos nenhum bilhete.</p>}
             <form onSubmit={submitNote} className="mt-4 flex flex-col gap-3 border-t border-border/70 pt-4">
-              <label htmlFor={`author-${moment.id}`} className="sr-only">Quem está escrevendo</label>
-              <select id={`author-${moment.id}`} value={author} onChange={(event) => setAuthor(event.target.value)} className="w-fit bg-transparent text-xs text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                <option>Você</option><option>Meu amor</option>
-              </select>
+              <p className="text-xs text-muted-foreground">Bilhete assinado com seu nome de perfil.</p>
               <div className="flex items-end gap-3 border-b border-border/70 pb-2">
                 <label htmlFor={`note-${moment.id}`} className="sr-only">Escrever um bilhete</label>
                 <textarea id={`note-${moment.id}`} value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={2000} rows={2} placeholder="Deixe uma resposta para esta memória…" className="min-w-0 flex-1 resize-y bg-transparent text-sm leading-6 text-foreground outline-none placeholder:text-muted-foreground" />

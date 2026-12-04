@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react'
 import { Heart } from 'lucide-react'
-import { RELATIONSHIP_START } from '@/lib/relationship'
 
 type Elapsed = {
   days: number
@@ -11,8 +10,10 @@ type Elapsed = {
   seconds: number
 }
 
-function getElapsed(): Elapsed {
-  const diff = Math.max(0, Date.now() - RELATIONSHIP_START.getTime())
+function getElapsed(sinceMonth: string): Elapsed {
+  const [year, month] = sinceMonth.split('-').map(Number)
+  const start = new Date(year, month - 1, 1)
+  const diff = Math.max(0, Date.now() - start.getTime())
   const seconds = Math.floor(diff / 1000)
   return {
     days: Math.floor(seconds / 86400),
@@ -35,17 +36,17 @@ function Unit({ value, label }: { value: number; label: string }) {
   )
 }
 
-export function TimeCounter() {
+export function TimeCounter({ sinceMonth }: { sinceMonth: string }) {
   const [elapsed, setElapsed] = useState<Elapsed | null>(null)
 
   useEffect(() => {
-    const initial = window.setTimeout(() => setElapsed(getElapsed()), 0)
-    const timer = setInterval(() => setElapsed(getElapsed()), 1000)
+    const initial = window.setTimeout(() => setElapsed(getElapsed(sinceMonth)), 0)
+    const timer = setInterval(() => setElapsed(getElapsed(sinceMonth)), 1000)
     return () => {
       window.clearTimeout(initial)
       clearInterval(timer)
     }
-  }, [])
+  }, [sinceMonth])
 
   return (
     <section className="border-y border-border/80 py-7 sm:py-9" aria-label="Tempo juntos" data-reveal>

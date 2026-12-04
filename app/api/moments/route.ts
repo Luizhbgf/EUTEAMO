@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto'
 import { NextResponse } from 'next/server'
-import { hasAlbumSession } from '@/lib/album-session'
+import { getAdminProfile } from '@/lib/auth'
 import { createAdminClient } from '@/lib/supabase/admin'
 
 const categories = ['encontros', 'viagens', 'cotidiano', 'marcos', 'cultura', 'cartas', 'jogos'] as const
 
 export async function POST(request: Request) {
-  if (!(await hasAlbumSession())) return NextResponse.json({ error: 'A sessão do álbum expirou.' }, { status: 401 })
+  if (!(await getAdminProfile())) return NextResponse.json({ error: 'Apenas administradores podem adicionar memórias.' }, { status: 403 })
   const contentLength = Number(request.headers.get('content-length'))
   if (Number.isFinite(contentLength) && contentLength > 700 * 1024) {
     return NextResponse.json({ error: 'O envio precisa ter até 700 KB.' }, { status: 413 })
